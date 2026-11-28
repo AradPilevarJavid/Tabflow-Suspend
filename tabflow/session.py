@@ -74,7 +74,49 @@ class Session:
         self._active: list[Tab] = []
         self._suspended: list[Tab] = []
         self._formula: Expression | None = None
+        self._formula_source: str | None = None
+        self._traversals: tuple[str, str, str] | None = None
         self.ended = False
+
+    def snapshot(self) -> dict[str, object]:
+        """Copy the simulator state for the binary heap visualizer."""
+        if not isinstance(self._heap, BinaryHeap):
+            raise ValueError("visualizer snapshots require the binary heap")
+
+        def tab_state(tab: Tab) -> dict[str, object]:
+            return {
+                "id": str(tab.id),
+                "parent_id": str(tab.parent.id) if tab.parent is not None else None,
+                "visits": tab.visits,
+                "idle": tab.idle,
+                "base_score": tab.base_score,
+                "bonus": tab.bonus,
+                "score": tab.score,
+                "score_display": format_score(tab.score),
+                "active_children": tab.active_children,
+                "eligible": tab.active and tab.active_children == 0,
+            }
+
+        traversals = None
+        if self._traversals is not None:
+            preorder, inorder, postorder = self._traversals
+            traversals = {"preorder": preorder, "inorder": inorder, "postorder": postorder}
+        return {
+            "formula_set": self._formula is not None,
+            "formula": self._formula_source,
+            "traversals": traversals,
+            "ended": self.ended,
+            "heap_backend": "binary",
+            "active_tabs": [tab_state(tab) for tab in sorted(self._active, key=lambda t: t.id)],
+            "suspended_tabs": [tab_state(tab) for tab in sorted(self._suspended, key=lambda t: t.id)],
+            "heap": {
+                "kind": "binary",
+                "entries": [
+                    {"tab_id": str(tab_id), "score": score, "score_display": format_score(score)}
+                    for tab_id, score in self._heap.snapshot_array()
+                ],
+            },
+        }
 
     def execute(self, line: str) -> list[str]:
         """Process one line, returning exactly the lines to print."""
@@ -116,6 +158,8 @@ class Session:
         formula = Expression.parse(payload)
         preorder, inorder, postorder = formula.traversals()
         self._formula = formula
+        self._formula_source = payload
+        self._traversals = (preorder, inorder, postorder)
         return [
             "Formula accepted.",
             f"  preorder : {preorder}",

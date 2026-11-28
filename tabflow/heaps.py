@@ -19,6 +19,10 @@ class BinaryHeap:
     def __bool__(self) -> bool:
         return bool(self._tabs)
 
+    def snapshot_array(self) -> tuple[tuple[int, float], ...]:
+        """Copy scalar heap keys in actual array order."""
+        return tuple((tab.id, tab.score) for tab in self._tabs)
+
     def push(self, tab: Tab) -> None:
         tab.heap_index = len(self._tabs)
         self._tabs.append(tab)
