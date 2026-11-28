@@ -1,0 +1,9 @@
+FORMULA -(idle / 10) + (visits ^ 2) - 1
+OPEN 1 parent=0 visits=2 idle=30
+OPEN 2 parent=1 visits=1 idle=50
+OPEN 3 parent=1 visits=3 idle=10
+OPEN 4 parent=3 visits=1 idle=10
+CLOSE 3
+LIST
+SUSPEND 3
+END

@@ -1,0 +1,26 @@
+Formula accepted.
+  preorder : - * visits 3 idle
+  inorder : ((visits * 3) - idle)
+  postorder: visits 3 * idle -
+Active:    none
+Suspended: none
+Opened T1 (score -17)
+Opened T2 (score 5)
+Opened T3 (score -24)
+Opened T4 (score 2)
+Closed T4
+Closed T3
+Opened T5 (score -37)
+Boosted T5: score -37 -> 13
+Idle time advanced by 10 minutes
+Active:    T1 score=-27 parent=0 | T2 score=-5 parent=1 | T5 score=3 parent=0
+Suspended: none
+Suspend 1: T2 (score -5)
+Suspend 2: T1 (score -27)
+Active:    T5 score=3 parent=0
+Suspended: T1, T2
+Opened T6 (score 5)
+Suspend 1: T6 (score 5)
+Suspend 2: T5 (score 3)
+No more active tabs
+Session ended.

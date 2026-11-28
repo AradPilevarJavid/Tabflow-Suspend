@@ -1,0 +1,15 @@
+Formula accepted.
+  preorder : - + neg / idle 10 ^ visits 2 1
+  inorder : (((-(idle / 10)) + (visits ^ 2)) - 1)
+  postorder: idle 10 / neg visits 2 ^ + 1 -
+Opened T1 (score 0)
+Opened T2 (score -5)
+Opened T3 (score 7)
+Opened T4 (score -1)
+Closed T3
+Active:    T1 score=0 parent=0 | T2 score=-5 parent=1 | T4 score=-1 parent=0
+Suspended: none
+Suspend 1: T2 (score -5)
+Suspend 2: T4 (score -1)
+Suspend 3: T1 (score 0)
+Session ended.

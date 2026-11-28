@@ -1,0 +1,17 @@
+FORMULA visits * 3 - idle
+LIST
+OPEN 1 parent=0 visits=1 idle=20
+OPEN 2 parent=1 visits=3 idle=4
+OPEN 3 parent=0 visits=2 idle=30
+OPEN 4 parent=0 visits=4 idle=10
+CLOSE 4
+CLOSE 3
+OPEN 5 parent=0 visits=1 idle=40
+BOOST 5 50
+IDLE 10
+LIST
+SUSPEND 2
+LIST
+OPEN 6 parent=5 visits=2 idle=1
+SUSPEND 5
+END

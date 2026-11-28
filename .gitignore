@@ -1,4 +1,7 @@
 # pdf
 *.pdf
 
+__pycache__/
+*.py[cod]
+DSAProject2_*.zip
 
