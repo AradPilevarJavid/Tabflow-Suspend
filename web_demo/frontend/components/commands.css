@@ -1,0 +1,22 @@
+.command-panel { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+.command-heading { display: flex; align-items: center; gap: 9px; padding: 13px 15px; border-bottom: 1px solid var(--border); }
+.command-heading h2 { font-size: 15px; font-weight: 650; }
+.command-heading svg { color: var(--accent); }
+.command-transcript { min-height: 146px; max-height: 310px; overflow: auto; padding: 12px 15px; background: var(--background); color: var(--muted); font: 13px/1.55 var(--mono); }
+.command-transcript:focus-visible { outline-offset: -2px; }
+.command-transcript p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.command-entry + .command-entry { margin-top: 9px; }
+.command-echo { color: var(--accent); }
+.command-empty { color: var(--muted); }
+.command-error { color: var(--error); }
+.command-console-form { display: flex; gap: 8px; padding: 12px 14px 0; }
+.command-help { padding: 5px 14px 10px; color: var(--muted); font-size: 12px; }
+.command-help kbd { color: var(--ink); font-family: var(--mono); }
+.command-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; padding: 12px; }
+.command-action { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+.command-action h3 { font-size: 13px; font-weight: 650; }
+.command-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 65px), 1fr)); gap: 6px; }
+.command-fields label { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; }
+.command-fields .field { min-height: 32px; background: var(--panel); }
+.command-action-button { align-self: start; min-height: 32px; margin-top: auto; font: 12px var(--mono); }
+.command-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; }

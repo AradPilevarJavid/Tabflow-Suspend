@@ -1,0 +1,91 @@
+.tab-dependency-graph { min-width: 0; padding: 12px 15px; }
+
+.tab-graph-canvas {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.tab-graph-canvas .react-flow { background: transparent; }
+
+.tab-graph-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  padding: 20px;
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
+  text-align: center;
+}
+
+.tab-graph-empty svg { margin-bottom: 2px; color: var(--dim); }
+.tab-graph-empty p { color: var(--muted); font-size: 13px; }
+
+.tab-graph-node {
+  --node-status: var(--accent);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.tab-graph-node[data-status="Blocked"] { --node-status: var(--blocked); }
+.tab-graph-node[data-status="Suspended"] { --node-status: var(--suspended); }
+.tab-graph-node:hover { border-color: var(--dim); }
+.tab-graph-node[data-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.tab-graph-node .react-flow__handle { visibility: hidden; }
+
+.tab-graph-node-heading {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, .9fr);
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+  font: 13px var(--mono);
+}
+
+.tab-graph-node-heading > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-graph-node-heading span { color: var(--muted); text-align: right; }
+
+.tab-graph-node small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--node-status);
+  font: 11px var(--mono);
+}
+
+.tab-graph-node small i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.tab-graph-controls {
+  position: absolute;
+  z-index: 6;
+  bottom: 14px;
+  left: 12px;
+  display: flex;
+  gap: 4px;
+}
+
+.tab-graph-controls .button { width: 34px; min-height: 34px; padding: 0; }
+.tab-graph-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; margin-top: 12px; }
+.tab-graph-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font: 11px var(--mono); }
+.tab-graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tab-graph-legend i { width: 15px; border-top: 2px solid var(--dim); }
+.tab-graph-legend span + span i { border-top-style: dashed; border-color: var(--suspended); }
+.tab-graph-picker { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; color: var(--muted); font-size: 12px; }
+.tab-graph-picker span { flex-shrink: 0; }
+.tab-graph-picker .field { width: min(100%, 178px); text-overflow: ellipsis; }
+
+@media (max-width: 600px) {
+  .tab-graph-canvas { height: 285px; }
+}
