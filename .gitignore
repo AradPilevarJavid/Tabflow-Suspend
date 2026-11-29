@@ -4,6 +4,7 @@
 __pycache__/
 *.py[cod]
 DSAProject2_*.zip
+package_submission.py
 
 # agents
 .agents/
