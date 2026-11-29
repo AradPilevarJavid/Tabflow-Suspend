@@ -4,7 +4,7 @@ A terminal program for choosing which browser tabs to suspend. It uses an indexe
 
 # web screen shot
 
-[demo_image](web_screenshot.png)
+<img src="web_screenshot.png" alt="Login screen">
 
 
 ## Ways to run the project
