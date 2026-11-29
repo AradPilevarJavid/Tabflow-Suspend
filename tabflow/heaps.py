@@ -113,9 +113,8 @@ class _FibNode:
 class FibonacciHeap:
     """A Fibonacci heap with direct handles and cascading cuts.
 
-    Insertion and decreases take O(1) amortized time. Extracting the
-    minimum, arbitrary removal, and score increases take O(log n)
-    amortized time.
+    Insertion and decreases take O(1) amortized time.
+    Extracting the minimum, arbitrary removal, and score increases take O(log n) amortized time.
     """
 
     def __init__(self) -> None:
@@ -206,7 +205,6 @@ class FibonacciHeap:
         self._add_root(node)
 
     def _cascade(self, node: _FibNode) -> None:
-        # A nonroot can lose one child before it must also move to the root list.
         while node.parent is not None:
             if not node.marked:
                 node.marked = True
@@ -243,7 +241,6 @@ class FibonacciHeap:
         parent.degree += 1
 
     def _consolidate(self) -> None:
-        # Consume the root ring and link roots of equal degree until distinct.
         roots_by_degree: list[_FibNode | None] = []
         pending = self._min
         self._min = None

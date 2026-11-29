@@ -54,7 +54,7 @@ class Tab:
 @dataclass(slots=True)
 class TabEntry:
     id: int
-    tab: Tab | None  # None means the identifier was used and then closed.
+    tab: Tab | None
     next: TabEntry | None
 
 

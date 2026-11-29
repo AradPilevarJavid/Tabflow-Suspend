@@ -99,8 +99,6 @@ def _parse_tree(text: str) -> _Node:
             elif token == "(":
                 operators.append((token, position))
             elif token == "-":
-                # A prefix operator starts an operand, so it never reduces an
-                # operator to its left. In particular, this permits 2 ^ -3.
                 operators.append(("neg", position))
             else:
                 raise FormulaError(f"expected an operand, found {token!r}", position)
@@ -160,7 +158,6 @@ class Expression:
 
     def __init__(self, root: _Node) -> None:
         self._root = root
-        # Visit right before left, then reverse root/right/left into postorder.
         stack = [root]
         nodes: list[_Node] = []
         while stack:

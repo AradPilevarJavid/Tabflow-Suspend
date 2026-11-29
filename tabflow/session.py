@@ -37,7 +37,7 @@ def _number(text: str, name: str, *, nonnegative: bool = True) -> float:
         raise CommandError(f"{name} must be a {constraint} number")
     value = float(text)
     # Check the spelling as well, so a tiny negative cannot underflow to zero
-    # and pass validation. Literal negative zero is still zero.
+    # Literal -0 is still 0.
     negative = nonnegative and text.startswith("-") and any(c in "123456789" for c in text)
     if not math.isfinite(value) or negative:
         raise CommandError(f"{name} must be a {constraint} number")
