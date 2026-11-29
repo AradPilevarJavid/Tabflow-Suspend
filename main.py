@@ -22,15 +22,20 @@ def main() -> int:
     parser.add_argument("--heap", choices=("binary", "fibonacci"), default="binary")
     parser.add_argument("file", nargs="?", help="command file; defaults to standard input")
     args = parser.parse_args()
-    if args.file is None:
-        run(sys.stdin, sys.stdout, args.heap)
-    else:
-        try:
+    try:
+        if args.file is None:
+            run(sys.stdin, sys.stdout, args.heap)
+        else:
             with open(args.file, encoding="utf-8-sig") as source:
                 run(source, sys.stdout, args.heap)
-        except (OSError, UnicodeError) as error:
-            print(f"Error: {error}", file=sys.stderr)
-            return 1
+    except KeyboardInterrupt:
+        # Ctrl+C is a normal way to quit; leave the prompt on a fresh line
+        # without a traceback and report the conventional SIGINT status.
+        print(file=sys.stderr)
+        return 130
+    except (OSError, UnicodeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     return 0
 
 

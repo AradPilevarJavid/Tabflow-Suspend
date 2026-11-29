@@ -173,6 +173,8 @@ Simulator command errors return `200` with an `Error:` line and unchanged state.
 
 ### Session behavior and limits
 
+**Short answer:** a session expires 30 minutes after its last use — an idle timeout, not a fixed lifetime from creation — and any request to it resets that clock.
+
 - Sessions live in the API process. Restarting Uvicorn clears all of them.
 - A session expires after 30 minutes without use and is removed lazily on the next request.
 - The server accepts at most 100 live sessions; create a new session to continue after reaching a limit.
