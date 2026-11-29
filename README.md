@@ -2,6 +2,11 @@
 
 A terminal program for choosing which browser tabs to suspend. It uses an indexed binary min-heap by default. The optional Fibonacci heap runs the same command processor. A browser demo in `web_demo/` visualizes the same session logic with a Next.js frontend and a FastAPI backend.
 
+# web screen shot
+
+[demo_image](web_screenshot.png)
+
+
 ## Ways to run the project
 
 | Setup | What you need | What you get |
