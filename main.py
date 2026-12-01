@@ -29,8 +29,6 @@ def main() -> int:
             with open(args.file, encoding="utf-8-sig") as source:
                 run(source, sys.stdout, args.heap)
     except KeyboardInterrupt:
-        # Ctrl+C is a normal way to quit; leave the prompt on a fresh line
-        # without a traceback and report the conventional SIGINT status.
         print(file=sys.stderr)
         return 130
     except (OSError, UnicodeError) as error:
