@@ -46,10 +46,15 @@ python3 main.py examples/sample1.in
 Install and run everything else with the setup script:
 
 ```sh
-./setup.sh --web --dev          # backend venv + frontend packages + test dependency
+# first terminal: install everything, then start the API
+./setup.sh --web --dev
 web_demo/backend/.venv/bin/python -m uvicorn web_demo.backend.app:app --host 127.0.0.1 --port 8000
-# second terminal
-(cd web_demo/frontend && npm run dev -- --hostname 127.0.0.1)
+```
+
+```sh
+# second terminal: start the UI
+cd web_demo/frontend
+npm run dev -- --hostname 127.0.0.1
 ```
 
 Then open <http://127.0.0.1:3000>, click **New session**, and run:
@@ -102,15 +107,15 @@ TabFlow-Suspend/
     │   ├── requirements.txt    # fastapi, pydantic, uvicorn (pinned)
     │   └── requirements-test.txt
     └── frontend/
-        ├── app/                # layout, page, global styles, error boundary
-        ├── components/         # workspace, dependency graph, console/forms, inspectors, ui/
-        ├── hooks/use-session.ts  # session lifecycle, history, "refresh required" state
-        ├── lib/api.ts          # fetch wrapper, timeouts, error messages, schema validation
-        ├── types/session.ts    # zod schemas mirroring the API snapshot
-        ├── e2e/                # Playwright journeys
-        ├── next.config.ts      # API origin validation and /api/sessions rewrites
-        ├── playwright.config.ts
-        └── package.json
+        ├── app/                 # layout, page, global styles, error boundary
+        ├── components/          # workspace, dependency graph, console/forms, inspectors, ui/
+        ├── hooks/use-session.ts # session lifecycle, history, refresh-required state
+        ├── lib/api.ts           # fetch wrapper, timeouts, error messages, schema checks
+        ├── types/session.ts     # zod schemas mirroring the API snapshot
+        ├── e2e/                 # Playwright journeys
+        ├── next.config.ts       # API origin validation and /api/sessions rewrites
+        ├── playwright.config.ts # browser settings, base URL, executable override
+        └── package.json         # scripts, pinned dependencies, Node engine
 ```
 
 ## Installation
@@ -267,7 +272,7 @@ python3 main.py examples/sample1.in # from a file
 python3 main.py --heap fibonacci < examples/sample2.in
 ```
 
-Commands are case-sensitive. Blank lines produce no output. Once `END` has run, further lines are ignored.
+Commands are case-sensitive, and blank lines produce no output.
 
 ### Commands
 
@@ -306,7 +311,7 @@ A formula combines the variables `visits` and `idle` with literals and operators
 | Unary minus | `-x`, including inside parentheses |
 | Grouping | `(`, `)` |
 
-Precedence, from tightest to loosest: `^`, unary minus, `*` and `/`, then `+` and `-`. `^` is right-associative (`2^3^2` is `2^(3^2)`); the other binary operators are left-associative. Because unary minus binds tighter than `^`, `-visits ^ 2` means `-(visits ^ 2)`; write `(-visits) ^ 2` for a negative base.
+Precedence, from tightest to loosest: `^`, unary minus, `*` and `/`, then `+` and `-`. `^` is right-associative (`2^3^2` is `2^(3^2)`); the other binary operators are left-associative. Because `^` binds tighter than unary minus, `-visits ^ 2` means `-(visits ^ 2)`; write `(-visits) ^ 2` for a negative base.
 
 Examples:
 
