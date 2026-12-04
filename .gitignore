@@ -10,6 +10,8 @@ package_submission.py
 .agents/
 .codex/
 
+# ccp files
+project.md
 
 # md
 AGENTS.md
