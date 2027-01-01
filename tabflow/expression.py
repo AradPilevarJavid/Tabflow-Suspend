@@ -79,8 +79,8 @@ def _tokens(text: str) -> Iterator[tuple[str, int, float | None]]:
 
 def _parse_tree(text: str) -> _Node:
     """Reduce operators onto a stack of subtrees as their operands become known."""
-    operators: list[tuple[str, int]] = []
-    operands: list[_Node] = []
+    operators: list[tuple[str, int]] = [] # stack
+    operands: list[_Node] = [] # stack
     expect_operand = True
 
     def reduce_operator() -> None:
@@ -90,7 +90,7 @@ def _parse_tree(text: str) -> _Node:
         else:
             right = operands.pop()
             operands.append(_Node(operator, left=operands.pop(), right=right))
-
+ 
     for token, position, value in _tokens(text):
         if expect_operand:
             if value is not None or token in _VARIABLES:

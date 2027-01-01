@@ -19,7 +19,7 @@ def run(source: TextIO, destination: TextIO, backend: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--heap", choices=("binary", "fibonacci"), default="binary")
+    parser.add_argument("--heap", choices=("binary", "fibonacci"), default="fibonacci")
     parser.add_argument("file", nargs="?", help="command file; defaults to standard input")
     args = parser.parse_args()
     try:

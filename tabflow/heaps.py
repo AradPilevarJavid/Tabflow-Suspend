@@ -16,7 +16,7 @@ class BinaryHeap:
     def __init__(self) -> None:
         self._tabs: list[Tab] = []
 
-    def __bool__(self) -> bool:
+    def __bool__(self) -> bool: # allows you to determine the truth value of any Python object.
         return bool(self._tabs)
 
     def snapshot_array(self) -> tuple[tuple[int, float], ...]:

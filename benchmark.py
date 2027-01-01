@@ -11,7 +11,7 @@ from time import perf_counter_ns
 from tabflow.session import Session
 
 
-BASE_TABS = 2048
+BASE_TABS = 2048000
 MIN_COMMANDS = 10_000
 WORKLOADS = ("mixed", "decrease", "increase")
 BACKENDS = ("binary", "fibonacci")
