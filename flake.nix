@@ -60,6 +60,7 @@
           version = "1.0.3";
           src = ./desktop;
           cargoRoot = "src-tauri";
+          buildAndTestSubdir = "src-tauri";
           cargoLock.lockFile = ./desktop/src-tauri/Cargo.lock;
           nativeBuildInputs = [
             pkgs.pkg-config

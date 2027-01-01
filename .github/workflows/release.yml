@@ -233,7 +233,7 @@ jobs:
               cp "/workspace/dist/tabflow-suspend-${VERSION}.tar.gz" "$top/SOURCES/"
               rpmbuild --define "_topdir $top" -ba "$top/SPECS/tabflow-suspend.spec"
               mkdir -p /workspace/dist
-              cp "$top"/RPMS/noarch/*.rpm /workspace/dist/
+              cp "$top"/RPMS/*/*.rpm /workspace/dist/
             '
       - uses: actions/upload-artifact@v4
         with:
