@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-readonly SCRIPT_VERSION="1.0.2"
+readonly SCRIPT_VERSION="1.0.3"
 readonly ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly BACKEND="$ROOT/web_demo/backend"
 readonly FRONTEND="$ROOT/web_demo/frontend"

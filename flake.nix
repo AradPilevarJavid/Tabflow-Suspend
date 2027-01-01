@@ -12,7 +12,7 @@
       packages = forAllSystems (pkgs: let
         frontend = pkgs.buildNpmPackage {
           pname = "tabflow-suspend-web";
-          version = "1.0.2";
+          version = "1.0.3";
           src = ./web_demo/frontend;
           npmDepsHash = "sha256-yBk67r3bIMyGKaVx/KxANaQjn3wmH0LGX+lJYJO9SrQ=";
           buildPhase = ''
@@ -27,10 +27,9 @@
             runHook postInstall
           '';
         };
-      in {
-        default = pkgs.python3Packages.buildPythonApplication {
+        pythonApp = pkgs.python3Packages.buildPythonApplication {
           pname = "tabflow-suspend";
-          version = "1.0.2";
+          version = "1.0.3";
           src = ./.;
           format = "pyproject";
           nativeBuildInputs = [ pkgs.python3Packages.setuptools pkgs.makeWrapper ];
@@ -44,6 +43,8 @@
             wrapProgram $out/bin/tabflow-suspend-gui \
               --prefix PYTHONPATH : "$out/share/tabflow-suspend" \
               --set TABFLOW_WEB_DIR "$out/share/tabflow-suspend/web"
+          '' + pkgs.lib.optionalString (!pkgs.stdenv.isLinux) ''
+            ln -s tabflow-suspend-gui $out/bin/tabflow-suspend-desktop
           '';
           meta = with pkgs.lib; {
             description = "Browser-tab suspension manager with binary and Fibonacci heaps";
@@ -53,6 +54,35 @@
             platforms = platforms.unix;
           };
         };
+
+        desktop = pkgs.rustPlatform.buildRustPackage {
+          pname = "tabflow-suspend-desktop";
+          version = "1.0.3";
+          src = ./desktop;
+          cargoRoot = "src-tauri";
+          cargoLock.lockFile = ./desktop/src-tauri/Cargo.lock;
+          nativeBuildInputs = [
+            pkgs.pkg-config
+            pkgs.wrapGAppsHook3
+          ];
+          buildInputs = with pkgs; [
+            webkitgtk_4_1
+            gtk3
+            glib
+            libsoup_3
+            librsvg
+          ];
+          preFixup = ''
+            gappsWrapperArgs+=(--set TABFLOW_GUI_SERVER "${pythonApp}/bin/tabflow-suspend-gui")
+          '';
+        };
+
+        package = pkgs.symlinkJoin {
+          name = "tabflow-suspend-1.0.3";
+          paths = [ pythonApp ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ desktop ];
+        };
+      in {
+        default = package;
       });
 
       apps = forAllSystems (pkgs: {

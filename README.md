@@ -76,6 +76,7 @@ SUSPEND 1
 | Command-line app | Python 3.10+; standard library only |
 | Web API | Python 3.11+; `fastapi`, `pydantic`, `uvicorn` inside a venv |
 | Web frontend | Node.js 22+ with npm |
+| Native desktop shell | Rust/Cargo, WebKitGTK 4.1, GTK 3, librsvg, pkgconf |
 | Tests | `httpx` for the API tests, Chromium for the Playwright tests |
 
 No database, Docker, or external service is involved. The API holds sessions in its own memory.
@@ -88,19 +89,22 @@ TabFlow-Suspend/
 ├── pyproject.toml             # Python package metadata and tabflow-suspend console script
 ├── flake.nix                  # Nix flake package and app for Linux and macOS
 ├── debian/                    # Debian packaging metadata
+├── desktop/                   # Tauri native desktop shell
+│   ├── static/index.html      # fallback embedded frontend placeholder
+│   └── src-tauri/             # Rust Tauri app, configuration, icons, and Cargo.lock
 ├── packaging/
 │   ├── arch/PKGBUILD          # Arch Linux package recipe and desktop-entry install hook
 │   ├── fedora/                # Fedora RPM spec
 │   ├── windows/               # PyInstaller build and Inno Setup installer script
 │   ├── macos/build.sh         # PyInstaller .pkg and .dmg builder
-│   ├── tabflow-suspend.desktop # Linux desktop entry for the web workspace GUI
+│   ├── tabflow-suspend.desktop # Linux desktop entry for the native desktop app
 │   ├── tabflow-suspend.svg    # application icon
 │   ├── launcher.sh            # shared Linux CLI launcher
-│   └── launcher-gui.sh        # shared Linux GUI launcher
+│   └── launcher-gui.sh        # shared Linux local server GUI launcher
 ├── .github/workflows/         # release workflow: tests, packages, GitHub Release
 ├── tabflow/
 │   ├── cli.py                 # argument parsing, stdin/file loop, exit codes
-│   ├── gui.py                 # local static workspace server and browser launcher
+│   ├── gui.py                 # local static workspace server and browser launcher used by the Tauri shell
 │   ├── expression.py          # formula tokenizer, parser, expression tree, traversals, evaluation
 │   ├── heaps.py               # indexed binary min-heap and Fibonacci heap
 │   ├── session.py             # command parsing, validation, session state, snapshot()
@@ -271,13 +275,13 @@ npm run dev -- --hostname 127.0.0.1
 
 ## Platform release packages
 
-Release `v1.0.2` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. The platform packages install the command-line app as `tabflow-suspend`; Linux packages also install the desktop entry, icon, and `tabflow-suspend-gui`, which starts the local web workspace and opens it in the default browser. The Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo.
+Release `v1.0.3` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. Every platform package installs the command-line app as `tabflow-suspend`. Linux packages also install a native Tauri desktop app as `tabflow-suspend-desktop` plus the `tabflow-suspend-gui` local server launcher: the desktop entry starts the Tauri window, which launches that local server and loads the workspace inside a native WebKit window instead of a browser tab. The Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo and `desktop/` Tauri shell.
 
 | Platform | Package source | Output |
 | --- | --- | --- |
-| Arch Linux | `packaging/arch/PKGBUILD` | `tabflow-suspend-<version>-1-any.pkg.tar.zst` |
-| Fedora | `packaging/fedora/tabflow-suspend.spec` | `tabflow-suspend-<version>-1.fc*.noarch.rpm` |
-| Debian / Ubuntu | `debian/`, built with `dpkg-buildpackage -us -uc -b` | `tabflow-suspend_<version>_all.deb` |
+| Arch Linux | `packaging/arch/PKGBUILD` | `tabflow-suspend-<version>-1-x86_64.pkg.tar.zst` |
+| Fedora | `packaging/fedora/tabflow-suspend.spec` | `tabflow-suspend-<version>-1.fc*.x86_64.rpm` |
+| Debian / Ubuntu | `debian/`, built with `dpkg-buildpackage -us -uc -b` | `tabflow-suspend_<version>_amd64.deb` |
 | Nix | `flake.nix` | `nix build .#default` or `nix run github:AradPilevarJavid/Tabflow-Suspend/v<version>` |
 | Windows | `packaging/windows/build.ps1` and `tabflow-suspend.iss` | `TabFlow-Suspend-<version>-setup.exe` |
 | macOS | `packaging/macos/build.sh` | `TabFlow-Suspend-<version>-macos-<arch>.pkg` and `.dmg` |
@@ -285,40 +289,45 @@ Release `v1.0.2` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and m
 Build and install locally with the native tools:
 
 ```sh
-# Build the static web workspace used by the Linux GUI package
+# Build the static web workspace used by the Linux GUI packages
 (cd web_demo/frontend && npm ci && npm run build:static)
+
+# Build the native Tauri shell (Rust, webkit2gtk-4.1, gtk3, librsvg, pkgconf required)
+cargo build --release --locked --manifest-path desktop/src-tauri/Cargo.toml
 
 # Source archive used by the Arch and Fedora recipes
 mkdir -p dist
-git archive --format=tar.gz --prefix=tabflow-suspend-1.0.2/ \
-  -o dist/tabflow-suspend-1.0.2.tar.gz HEAD
+git archive --format=tar.gz --prefix=tabflow-suspend-1.0.3/ \
+  -o dist/tabflow-suspend-1.0.3.tar.gz HEAD
 # For a local package, also copy web_demo/frontend/out into that extracted tree before repacking.
 
 # Debian / Ubuntu (from the repository root)
-sudo apt-get install build-essential debhelper fakeroot
+sudo apt-get install build-essential debhelper fakeroot cargo rustc pkg-config \
+  libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev
 dpkg-buildpackage -us -uc -b
-sudo apt install ../tabflow-suspend_1.0.2_all.deb
+sudo apt install ../tabflow-suspend_1.0.3_amd64.deb
 
-# Arch Linux
-cp dist/tabflow-suspend-1.0.2.tar.gz packaging/arch/
+# Arch Linux (installs Rust/Cargo build dependencies through makepkg)
+cp dist/tabflow-suspend-1.0.3.tar.gz packaging/arch/
 (cd packaging/arch && makepkg -si)
 
 # Fedora
 mkdir -p ~/rpmbuild/SOURCES
-cp dist/tabflow-suspend-1.0.2.tar.gz ~/rpmbuild/SOURCES/
+cp dist/tabflow-suspend-1.0.3.tar.gz ~/rpmbuild/SOURCES/
 rpmbuild -ba packaging/fedora/tabflow-suspend.spec
 
 # Nix
 nix build .#default
 ./result/bin/tabflow-suspend --help
+./result/bin/tabflow-suspend-desktop
 
 # Windows (from a Developer PowerShell with Python, PyInstaller, and Inno Setup 6)
 python -m pip install pyinstaller
-./packaging/windows/build.ps1 -Version 1.0.2
+./packaging/windows/build.ps1 -Version 1.0.3
 
 # macOS (with Python 3 and Xcode command-line tools)
 python3 -m pip install pyinstaller
-./packaging/macos/build.sh 1.0.2
+./packaging/macos/build.sh 1.0.3
 ```
 
 The release workflow in `.github/workflows/release.yml` runs fixture, backend, frontend, benchmark, and Playwright checks, builds every package, and publishes the assets when a `v*` tag is pushed. It can also be run manually with `workflow_dispatch` for a build-only dry run.

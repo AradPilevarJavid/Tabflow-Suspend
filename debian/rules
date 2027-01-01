@@ -6,6 +6,7 @@
 override_dh_auto_configure:
 
 override_dh_auto_build:
+	cargo build --release --locked --manifest-path desktop/src-tauri/Cargo.toml
 
 override_dh_auto_test:
 	python3 main.py examples/sample1.in | diff -u examples/sample1.out -
@@ -20,6 +21,8 @@ override_dh_auto_install:
 	cp -r web_demo/frontend/out debian/tabflow-suspend/usr/share/tabflow-suspend/web
 	install -Dm755 packaging/launcher.sh debian/tabflow-suspend/usr/bin/tabflow-suspend
 	install -Dm755 packaging/launcher-gui.sh debian/tabflow-suspend/usr/bin/tabflow-suspend-gui
+	install -Dm755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
+		debian/tabflow-suspend/usr/bin/tabflow-suspend-desktop
 	install -Dm644 packaging/tabflow-suspend.desktop debian/tabflow-suspend/usr/share/applications/tabflow-suspend.desktop
 	install -Dm644 packaging/tabflow-suspend.svg debian/tabflow-suspend/usr/share/icons/hicolor/scalable/apps/tabflow-suspend.svg
 

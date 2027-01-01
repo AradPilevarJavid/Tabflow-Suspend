@@ -1,15 +1,21 @@
 # Maintainer: AradPilevarJavid <arad.pilevar.javid@gmail.com>
 pkgname=tabflow-suspend
-pkgver=1.0.2
+pkgver=1.0.3
 pkgrel=1
 pkgdesc="Browser-tab suspension manager with binary and Fibonacci heaps"
-arch=('any')
+arch=('x86_64')
 url="https://github.com/AradPilevarJavid/Tabflow-Suspend"
 license=('MIT')
-depends=('python>=3.10')
+depends=('python>=3.10' 'webkit2gtk-4.1' 'gtk3' 'librsvg')
+makedepends=('rust' 'pkgconf')
 install=tabflow-suspend.install
 source=("tabflow-suspend-$pkgver.tar.gz::https://github.com/AradPilevarJavid/Tabflow-Suspend/releases/download/v$pkgver/tabflow-suspend-$pkgver.tar.gz")
 sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/tabflow-suspend-$pkgver/desktop/src-tauri"
+  cargo build --release --locked
+}
 
 package() {
   cd "$srcdir/tabflow-suspend-$pkgver"
@@ -21,6 +27,8 @@ package() {
   cp -r web_demo/frontend/out "$pkgdir/usr/share/tabflow-suspend/web"
   install -Dm755 packaging/launcher.sh "$pkgdir/usr/bin/tabflow-suspend"
   install -Dm755 packaging/launcher-gui.sh "$pkgdir/usr/bin/tabflow-suspend-gui"
+  install -Dm755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
+    "$pkgdir/usr/bin/tabflow-suspend-desktop"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 packaging/tabflow-suspend.desktop "$pkgdir/usr/share/applications/tabflow-suspend.desktop"

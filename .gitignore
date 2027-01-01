@@ -26,3 +26,5 @@ packaging/arch/*.pkg.tar.zst
 packaging/arch/tabflow-suspend-*.tar.gz
 packaging/windows/stage/
 web_demo/frontend/out/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
