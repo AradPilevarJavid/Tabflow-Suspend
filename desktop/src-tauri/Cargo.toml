@@ -1,6 +1,6 @@
 [package]
 name = "tabflow-suspend-desktop"
-version = "1.0.3"
+version = "1.0.4"
 description = "Native desktop window for TabFlow-Suspend"
 edition = "2021"
 build = "build.rs"

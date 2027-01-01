@@ -13,16 +13,22 @@ override_dh_auto_test:
 	python3 main.py --heap fibonacci examples/sample2.in | diff -u examples/sample2.out -
 
 override_dh_auto_install:
-	install -d debian/tabflow-suspend/usr/share/tabflow-suspend
-	cp -r tabflow main.py debian/tabflow-suspend/usr/share/tabflow-suspend/
-	install -d debian/tabflow-suspend/usr/share/tabflow-suspend/web_demo/backend
+	install -d debian/tabflow-suspend/opt/tabflow-suspend/bin
+	cp -r tabflow main.py debian/tabflow-suspend/opt/tabflow-suspend/
+	install -d debian/tabflow-suspend/opt/tabflow-suspend/web_demo/backend
 	install -m644 web_demo/backend/__init__.py web_demo/backend/sessions.py \
-		debian/tabflow-suspend/usr/share/tabflow-suspend/web_demo/backend/
-	cp -r web_demo/frontend/out debian/tabflow-suspend/usr/share/tabflow-suspend/web
-	install -Dm755 packaging/launcher.sh debian/tabflow-suspend/usr/bin/tabflow-suspend
-	install -Dm755 packaging/launcher-gui.sh debian/tabflow-suspend/usr/bin/tabflow-suspend-gui
-	install -Dm755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
-		debian/tabflow-suspend/usr/bin/tabflow-suspend-desktop
+		debian/tabflow-suspend/opt/tabflow-suspend/web_demo/backend/
+	cp -r web_demo/frontend/out debian/tabflow-suspend/opt/tabflow-suspend/web
+	install -m755 packaging/launcher.sh debian/tabflow-suspend/opt/tabflow-suspend/bin/tabflow-suspend
+	install -m755 packaging/launcher-gui.sh debian/tabflow-suspend/opt/tabflow-suspend/bin/tabflow-suspend-gui
+	install -m755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
+		debian/tabflow-suspend/opt/tabflow-suspend/bin/tabflow-suspend-desktop
+	install -d debian/tabflow-suspend/usr/bin
+	ln -s /opt/tabflow-suspend/bin/tabflow-suspend debian/tabflow-suspend/usr/bin/tabflow-suspend
+	ln -s /opt/tabflow-suspend/bin/tabflow-suspend-gui debian/tabflow-suspend/usr/bin/tabflow-suspend-gui
+	ln -s /opt/tabflow-suspend/bin/tabflow-suspend-desktop debian/tabflow-suspend/usr/bin/tabflow-suspend-desktop
+	install -m644 LICENSE debian/tabflow-suspend/opt/tabflow-suspend/LICENSE
+	install -m644 README.md debian/tabflow-suspend/opt/tabflow-suspend/README.md
 	install -Dm644 packaging/tabflow-suspend.desktop debian/tabflow-suspend/usr/share/applications/tabflow-suspend.desktop
 	install -Dm644 packaging/tabflow-suspend.svg debian/tabflow-suspend/usr/share/icons/hicolor/scalable/apps/tabflow-suspend.svg
 

@@ -12,7 +12,7 @@
       packages = forAllSystems (pkgs: let
         frontend = pkgs.buildNpmPackage {
           pname = "tabflow-suspend-web";
-          version = "1.0.3";
+          version = "1.0.4";
           src = ./web_demo/frontend;
           npmDepsHash = "sha256-yBk67r3bIMyGKaVx/KxANaQjn3wmH0LGX+lJYJO9SrQ=";
           buildPhase = ''
@@ -29,7 +29,7 @@
         };
         pythonApp = pkgs.python3Packages.buildPythonApplication {
           pname = "tabflow-suspend";
-          version = "1.0.3";
+          version = "1.0.4";
           src = ./.;
           format = "pyproject";
           nativeBuildInputs = [ pkgs.python3Packages.setuptools pkgs.makeWrapper ];
@@ -57,7 +57,7 @@
 
         desktop = pkgs.rustPlatform.buildRustPackage {
           pname = "tabflow-suspend-desktop";
-          version = "1.0.3";
+          version = "1.0.4";
           src = ./desktop;
           cargoRoot = "src-tauri";
           buildAndTestSubdir = "src-tauri";
@@ -79,7 +79,7 @@
         };
 
         package = pkgs.symlinkJoin {
-          name = "tabflow-suspend-1.0.3";
+          name = "tabflow-suspend-1.0.4";
           paths = [ pythonApp ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ desktop ];
         };
       in {

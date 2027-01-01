@@ -1,3 +1,5 @@
 #!/bin/sh
 set -eu
-exec python3 /usr/share/tabflow-suspend/main.py "$@"
+script=$(readlink -f -- "$0")
+bin_dir=$(CDPATH= cd -- "$(dirname -- "$script")" && pwd)
+exec "${TABFLOW_PYTHON:-python3}" "$bin_dir/../main.py" "$@"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tabflow-suspend"
-version = "1.0.3"
+version = "1.0.4"
 description = "Browser-tab suspension manager with binary and Fibonacci heaps"
 readme = "README.md"
 license = "MIT"

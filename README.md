@@ -275,7 +275,7 @@ npm run dev -- --hostname 127.0.0.1
 
 ## Platform release packages
 
-Release `v1.0.3` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. Every platform package installs the command-line app as `tabflow-suspend`. Linux packages also install a native Tauri desktop app as `tabflow-suspend-desktop` plus the `tabflow-suspend-gui` local server launcher: the desktop entry starts the Tauri window, which launches that local server and loads the workspace inside a native WebKit window instead of a browser tab. The Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo and `desktop/` Tauri shell.
+Release `v1.0.4` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. Every platform package installs the command-line app as `tabflow-suspend`. Arch, Fedora, and Debian install the application bundle under `/opt/tabflow-suspend` and expose `tabflow-suspend`, `tabflow-suspend-gui`, and `tabflow-suspend-desktop` through symlinks in `/usr/bin`. The Linux packages include a native Tauri desktop app: the desktop entry starts the Tauri window, which launches the local `tabflow-suspend-gui` server and loads the workspace inside a native WebKit window instead of a browser tab. The Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo and `desktop/` Tauri shell.
 
 | Platform | Package source | Output |
 | --- | --- | --- |
@@ -297,23 +297,24 @@ cargo build --release --locked --manifest-path desktop/src-tauri/Cargo.toml
 
 # Source archive used by the Arch and Fedora recipes
 mkdir -p dist
-git archive --format=tar.gz --prefix=tabflow-suspend-1.0.3/ \
-  -o dist/tabflow-suspend-1.0.3.tar.gz HEAD
+git archive --format=tar.gz --prefix=tabflow-suspend-1.0.4/ \
+  -o dist/tabflow-suspend-1.0.4.tar.gz HEAD
 # For a local package, also copy web_demo/frontend/out into that extracted tree before repacking.
 
 # Debian / Ubuntu (from the repository root)
 sudo apt-get install build-essential debhelper fakeroot cargo rustc pkg-config \
   libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev
 dpkg-buildpackage -us -uc -b
-sudo apt install ../tabflow-suspend_1.0.3_amd64.deb
+sudo apt install ../tabflow-suspend_1.0.4_amd64.deb
 
-# Arch Linux (installs Rust/Cargo build dependencies through makepkg)
-cp dist/tabflow-suspend-1.0.3.tar.gz packaging/arch/
+# Arch Linux (installs Rust/Cargo build dependencies through makepkg;
+# the package installs the application bundle under /opt/tabflow-suspend)
+cp dist/tabflow-suspend-1.0.4.tar.gz packaging/arch/
 (cd packaging/arch && makepkg -si)
 
 # Fedora
 mkdir -p ~/rpmbuild/SOURCES
-cp dist/tabflow-suspend-1.0.3.tar.gz ~/rpmbuild/SOURCES/
+cp dist/tabflow-suspend-1.0.4.tar.gz ~/rpmbuild/SOURCES/
 rpmbuild -ba packaging/fedora/tabflow-suspend.spec
 
 # Nix
@@ -323,11 +324,11 @@ nix build .#default
 
 # Windows (from a Developer PowerShell with Python, PyInstaller, and Inno Setup 6)
 python -m pip install pyinstaller
-./packaging/windows/build.ps1 -Version 1.0.3
+./packaging/windows/build.ps1 -Version 1.0.4
 
 # macOS (with Python 3 and Xcode command-line tools)
 python3 -m pip install pyinstaller
-./packaging/macos/build.sh 1.0.3
+./packaging/macos/build.sh 1.0.4
 ```
 
 The release workflow in `.github/workflows/release.yml` runs fixture, backend, frontend, benchmark, and Playwright checks, builds every package, and publishes the assets when a `v*` tag is pushed. It can also be run manually with `workflow_dispatch` for a build-only dry run.

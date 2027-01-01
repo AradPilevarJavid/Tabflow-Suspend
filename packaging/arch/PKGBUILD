@@ -1,6 +1,6 @@
 # Maintainer: AradPilevarJavid <arad.pilevar.javid@gmail.com>
 pkgname=tabflow-suspend
-pkgver=1.0.3
+pkgver=1.0.4
 pkgrel=1
 pkgdesc="Browser-tab suspension manager with binary and Fibonacci heaps"
 arch=('x86_64')
@@ -19,18 +19,22 @@ build() {
 
 package() {
   cd "$srcdir/tabflow-suspend-$pkgver"
-  install -d "$pkgdir/usr/share/tabflow-suspend"
-  cp -r tabflow main.py "$pkgdir/usr/share/tabflow-suspend/"
-  install -d "$pkgdir/usr/share/tabflow-suspend/web_demo/backend"
+  install -d "$pkgdir/opt/tabflow-suspend/bin"
+  cp -r tabflow main.py "$pkgdir/opt/tabflow-suspend/"
+  install -d "$pkgdir/opt/tabflow-suspend/web_demo/backend"
   install -m644 web_demo/backend/__init__.py web_demo/backend/sessions.py \
-    "$pkgdir/usr/share/tabflow-suspend/web_demo/backend/"
-  cp -r web_demo/frontend/out "$pkgdir/usr/share/tabflow-suspend/web"
-  install -Dm755 packaging/launcher.sh "$pkgdir/usr/bin/tabflow-suspend"
-  install -Dm755 packaging/launcher-gui.sh "$pkgdir/usr/bin/tabflow-suspend-gui"
-  install -Dm755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
-    "$pkgdir/usr/bin/tabflow-suspend-desktop"
-  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+    "$pkgdir/opt/tabflow-suspend/web_demo/backend/"
+  cp -r web_demo/frontend/out "$pkgdir/opt/tabflow-suspend/web"
+  install -m755 packaging/launcher.sh "$pkgdir/opt/tabflow-suspend/bin/tabflow-suspend"
+  install -m755 packaging/launcher-gui.sh "$pkgdir/opt/tabflow-suspend/bin/tabflow-suspend-gui"
+  install -m755 desktop/src-tauri/target/release/tabflow-suspend-desktop \
+    "$pkgdir/opt/tabflow-suspend/bin/tabflow-suspend-desktop"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/tabflow-suspend/bin/tabflow-suspend "$pkgdir/usr/bin/tabflow-suspend"
+  ln -s /opt/tabflow-suspend/bin/tabflow-suspend-gui "$pkgdir/usr/bin/tabflow-suspend-gui"
+  ln -s /opt/tabflow-suspend/bin/tabflow-suspend-desktop "$pkgdir/usr/bin/tabflow-suspend-desktop"
+  install -m644 LICENSE "$pkgdir/opt/tabflow-suspend/LICENSE"
+  install -m644 README.md "$pkgdir/opt/tabflow-suspend/README.md"
   install -Dm644 packaging/tabflow-suspend.desktop "$pkgdir/usr/share/applications/tabflow-suspend.desktop"
   install -Dm644 packaging/tabflow-suspend.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tabflow-suspend.svg"
 }

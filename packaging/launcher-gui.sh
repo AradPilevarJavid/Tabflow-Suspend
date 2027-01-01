@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
-prefix=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-PYTHONPATH="$prefix/share/tabflow-suspend${PYTHONPATH:+:$PYTHONPATH}"
+script=$(readlink -f -- "$0")
+bin_dir=$(CDPATH= cd -- "$(dirname -- "$script")" && pwd)
+prefix=$(CDPATH= cd -- "$bin_dir/.." && pwd)
+PYTHONPATH="$prefix${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONPATH
 exec "${TABFLOW_PYTHON:-python3}" -m tabflow.gui "$@"

@@ -1,3 +1,9 @@
+tabflow-suspend (1.0.4) unstable; urgency=medium
+
+  * Install the Linux application bundle under /opt/tabflow-suspend and expose launchers through /usr/bin.
+
+ -- AradPilevarJavid <arad.pilevar.javid@gmail.com>  Fri, 01 Jan 2027 00:00:00 +0000
+
 tabflow-suspend (1.0.3) unstable; urgency=medium
 
   * Add a native Tauri desktop window that launches the local workspace server.
