@@ -287,7 +287,7 @@ git archive --format=tar.gz --prefix=tabflow-suspend-1.0.0/ \
   -o dist/tabflow-suspend-1.0.0.tar.gz HEAD
 
 # Debian / Ubuntu (from the repository root)
-sudo apt-get install debhelper fakeroot
+sudo apt-get install build-essential debhelper fakeroot
 dpkg-buildpackage -us -uc -b
 sudo apt install ../tabflow-suspend_1.0.0_all.deb
 
