@@ -12,11 +12,15 @@
       packages = forAllSystems (pkgs: {
         default = pkgs.python3Packages.buildPythonApplication {
           pname = "tabflow-suspend";
-          version = "1.0.0";
+          version = "1.0.1";
           src = ./.;
           format = "pyproject";
           nativeBuildInputs = [ pkgs.python3Packages.setuptools ];
           pythonImportsCheck = [ "tabflow" ];
+          postInstall = ''
+            install -Dm644 packaging/tabflow-suspend.desktop $out/share/applications/tabflow-suspend.desktop
+            install -Dm644 packaging/tabflow-suspend.svg $out/share/icons/hicolor/scalable/apps/tabflow-suspend.svg
+          '';
           meta = with pkgs.lib; {
             description = "Browser-tab suspension manager with binary and Fibonacci heaps";
             homepage = "https://github.com/AradPilevarJavid/Tabflow-Suspend";

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TabFlow-Suspend
+GenericName=Tab Suspension Manager
+Comment=Choose browser tabs to suspend with a scoring formula
+Exec=tabflow-suspend
+Icon=tabflow-suspend
+Terminal=true
+Categories=Utility;
+Keywords=tab;browser;suspend;memory;
+StartupNotify=false

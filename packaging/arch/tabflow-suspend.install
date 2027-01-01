@@ -1,0 +1,54 @@
+_target_user() {
+  local user="${SUDO_USER:-}"
+  if [[ -z $user ]]; then
+    user="$(logname 2>/dev/null || true)"
+  fi
+  if [[ -z $user || $user == root ]]; then
+    return 1
+  fi
+  printf '%s\n' "$user"
+}
+
+_user_home() {
+  local user
+  user="$(_target_user)" || return 1
+  getent passwd "$user" | cut -d: -f6
+}
+
+_copy_desktop_entry() {
+  local user home group
+  user="$(_target_user)" || return 0
+  home="$(_user_home)" || return 0
+  [[ -n $home && -d $home ]] || return 0
+  group="$(id -gn "$user")"
+  install -d -o "$user" -g "$group" "$home/.local/share/applications"
+  install -o "$user" -g "$group" -m644 \
+    /usr/share/applications/tabflow-suspend.desktop \
+    "$home/.local/share/applications/tabflow-suspend.desktop"
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$home/.local/share/applications" >/dev/null 2>&1 || true
+  fi
+}
+
+post_install() {
+  _copy_desktop_entry
+}
+
+post_upgrade() {
+  _copy_desktop_entry
+}
+
+pre_remove() {
+  local user home group
+  user="$(_target_user)" || return 0
+  home="$(_user_home)" || return 0
+  [[ -n $home ]] || return 0
+  if [[ -f "$home/.local/share/applications/tabflow-suspend.desktop" ]] &&
+     cmp -s "$home/.local/share/applications/tabflow-suspend.desktop" \
+       /usr/share/applications/tabflow-suspend.desktop; then
+    rm -f "$home/.local/share/applications/tabflow-suspend.desktop"
+  fi
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$home/.local/share/applications" >/dev/null 2>&1 || true
+  fi
+}

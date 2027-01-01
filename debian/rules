@@ -15,5 +15,7 @@ override_dh_auto_install:
 	install -d debian/tabflow-suspend/usr/share/tabflow-suspend
 	cp -r tabflow main.py debian/tabflow-suspend/usr/share/tabflow-suspend/
 	install -Dm755 packaging/launcher.sh debian/tabflow-suspend/usr/bin/tabflow-suspend
+	install -Dm644 packaging/tabflow-suspend.desktop debian/tabflow-suspend/usr/share/applications/tabflow-suspend.desktop
+	install -Dm644 packaging/tabflow-suspend.svg debian/tabflow-suspend/usr/share/icons/hicolor/scalable/apps/tabflow-suspend.svg
 
 override_dh_auto_clean:

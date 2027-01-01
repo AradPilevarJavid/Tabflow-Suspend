@@ -1,5 +1,5 @@
 Name:           tabflow-suspend
-Version:        1.0.0
+Version:        1.0.1
 Release:        1%{?dist}
 Summary:        Browser-tab suspension manager with binary and Fibonacci heaps
 License:        MIT
@@ -29,9 +29,13 @@ cp -r tabflow main.py %{buildroot}%{_datadir}/tabflow-suspend/
 install -Dm755 packaging/launcher.sh %{buildroot}%{_bindir}/tabflow-suspend
 install -Dm644 LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
 install -Dm644 README.md %{buildroot}%{_datadir}/doc/%{name}/README.md
+install -Dm644 packaging/tabflow-suspend.desktop %{buildroot}%{_datadir}/applications/tabflow-suspend.desktop
+install -Dm644 packaging/tabflow-suspend.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/tabflow-suspend.svg
 
 %files
 %{_bindir}/tabflow-suspend
 %{_datadir}/tabflow-suspend
+%{_datadir}/applications/tabflow-suspend.desktop
+%{_datadir}/icons/hicolor/scalable/apps/tabflow-suspend.svg
 %license %{_datadir}/licenses/%{name}/LICENSE
 %doc %{_datadir}/doc/%{name}/README.md
