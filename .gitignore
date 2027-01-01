@@ -25,3 +25,4 @@ packaging/arch/pkg/
 packaging/arch/*.pkg.tar.zst
 packaging/arch/tabflow-suspend-*.tar.gz
 packaging/windows/stage/
+web_demo/frontend/out/

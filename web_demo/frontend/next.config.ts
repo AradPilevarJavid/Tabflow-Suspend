@@ -5,15 +5,22 @@ if (!/^https?:$/.test(api.protocol) || api.username || api.password || api.pathn
   throw new Error("TABFLOW_API_ORIGIN must be an HTTP(S) origin without credentials or a path");
 }
 
-const config: NextConfig = {
-  poweredByHeader: false,
-  async rewrites() {
-    return [
-      { source: "/api/sessions", destination: `${api.origin}/api/sessions` },
-      { source: "/api/sessions/:id/state", destination: `${api.origin}/api/sessions/:id/state` },
-      { source: "/api/sessions/:id/commands", destination: `${api.origin}/api/sessions/:id/commands` },
-    ];
-  },
-};
+const isStaticExport = process.env.TABFLOW_STATIC_EXPORT === "1";
+
+const config: NextConfig = isStaticExport
+  ? {
+      poweredByHeader: false,
+      output: "export",
+    }
+  : {
+      poweredByHeader: false,
+      async rewrites() {
+        return [
+          { source: "/api/sessions", destination: `${api.origin}/api/sessions` },
+          { source: "/api/sessions/:id/state", destination: `${api.origin}/api/sessions/:id/state` },
+          { source: "/api/sessions/:id/commands", destination: `${api.origin}/api/sessions/:id/commands` },
+        ];
+      },
+    };
 
 export default config;

@@ -89,14 +89,18 @@ TabFlow-Suspend/
 ├── flake.nix                  # Nix flake package and app for Linux and macOS
 ├── debian/                    # Debian packaging metadata
 ├── packaging/
-│   ├── arch/PKGBUILD          # Arch Linux package recipe
+│   ├── arch/PKGBUILD          # Arch Linux package recipe and desktop-entry install hook
 │   ├── fedora/                # Fedora RPM spec
 │   ├── windows/               # PyInstaller build and Inno Setup installer script
 │   ├── macos/build.sh         # PyInstaller .pkg and .dmg builder
-│   └── launcher.sh            # shared Linux /usr/bin launcher
+│   ├── tabflow-suspend.desktop # Linux desktop entry for the web workspace GUI
+│   ├── tabflow-suspend.svg    # application icon
+│   ├── launcher.sh            # shared Linux CLI launcher
+│   └── launcher-gui.sh        # shared Linux GUI launcher
 ├── .github/workflows/         # release workflow: tests, packages, GitHub Release
 ├── tabflow/
 │   ├── cli.py                 # argument parsing, stdin/file loop, exit codes
+│   ├── gui.py                 # local static workspace server and browser launcher
 │   ├── expression.py          # formula tokenizer, parser, expression tree, traversals, evaluation
 │   ├── heaps.py               # indexed binary min-heap and Fibonacci heap
 │   ├── session.py             # command parsing, validation, session state, snapshot()
@@ -267,7 +271,7 @@ npm run dev -- --hostname 127.0.0.1
 
 ## Platform release packages
 
-Release `v1.0.1` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. The platform packages install the command-line app as `tabflow-suspend`; Linux packages also install the desktop entry and icon, and the Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo.
+Release `v1.0.2` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. The platform packages install the command-line app as `tabflow-suspend`; Linux packages also install the desktop entry, icon, and `tabflow-suspend-gui`, which starts the local web workspace and opens it in the default browser. The Arch package copies the desktop entry into the installing user's `~/.local/share/applications` directory. The source archive keeps the complete repository, including the web demo.
 
 | Platform | Package source | Output |
 | --- | --- | --- |
@@ -281,23 +285,27 @@ Release `v1.0.1` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and m
 Build and install locally with the native tools:
 
 ```sh
+# Build the static web workspace used by the Linux GUI package
+(cd web_demo/frontend && npm ci && npm run build:static)
+
 # Source archive used by the Arch and Fedora recipes
 mkdir -p dist
-git archive --format=tar.gz --prefix=tabflow-suspend-1.0.1/ \
-  -o dist/tabflow-suspend-1.0.1.tar.gz HEAD
+git archive --format=tar.gz --prefix=tabflow-suspend-1.0.2/ \
+  -o dist/tabflow-suspend-1.0.2.tar.gz HEAD
+# For a local package, also copy web_demo/frontend/out into that extracted tree before repacking.
 
 # Debian / Ubuntu (from the repository root)
 sudo apt-get install build-essential debhelper fakeroot
 dpkg-buildpackage -us -uc -b
-sudo apt install ../tabflow-suspend_1.0.1_all.deb
+sudo apt install ../tabflow-suspend_1.0.2_all.deb
 
 # Arch Linux
-cp dist/tabflow-suspend-1.0.1.tar.gz packaging/arch/
+cp dist/tabflow-suspend-1.0.2.tar.gz packaging/arch/
 (cd packaging/arch && makepkg -si)
 
 # Fedora
 mkdir -p ~/rpmbuild/SOURCES
-cp dist/tabflow-suspend-1.0.1.tar.gz ~/rpmbuild/SOURCES/
+cp dist/tabflow-suspend-1.0.2.tar.gz ~/rpmbuild/SOURCES/
 rpmbuild -ba packaging/fedora/tabflow-suspend.spec
 
 # Nix
@@ -306,11 +314,11 @@ nix build .#default
 
 # Windows (from a Developer PowerShell with Python, PyInstaller, and Inno Setup 6)
 python -m pip install pyinstaller
-./packaging/windows/build.ps1 -Version 1.0.1
+./packaging/windows/build.ps1 -Version 1.0.2
 
 # macOS (with Python 3 and Xcode command-line tools)
 python3 -m pip install pyinstaller
-./packaging/macos/build.sh 1.0.1
+./packaging/macos/build.sh 1.0.2
 ```
 
 The release workflow in `.github/workflows/release.yml` runs fixture, backend, frontend, benchmark, and Playwright checks, builds every package, and publishes the assets when a `v*` tag is pushed. It can also be run manually with `workflow_dispatch` for a build-only dry run.

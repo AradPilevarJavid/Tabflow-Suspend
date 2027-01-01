@@ -114,14 +114,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web_demo/frontend/package-lock.json
+      - name: Build static web workspace
+        working-directory: web_demo/frontend
+        run: |
+          npm ci
+          npm run build:static
       - name: Build source archive
         env:
           VERSION: ${{ needs.meta.outputs.version }}
         run: |
           set -eu
-          mkdir -p dist
-          git archive --format=tar.gz --prefix="tabflow-suspend-${VERSION}/" \
-            -o "dist/tabflow-suspend-${VERSION}.tar.gz" HEAD
+          stage="$(mktemp -d)"
+          mkdir -p "$stage/tabflow-suspend-${VERSION}/web_demo/frontend" dist
+          git archive HEAD | tar -x -C "$stage/tabflow-suspend-${VERSION}"
+          cp -a web_demo/frontend/out "$stage/tabflow-suspend-${VERSION}/web_demo/frontend/out"
+          tar --sort=name --owner=0 --group=0 --numeric-owner -czf \
+            "dist/tabflow-suspend-${VERSION}.tar.gz" \
+            -C "$stage" "tabflow-suspend-${VERSION}"
+          rm -rf "$stage"
       - uses: actions/upload-artifact@v4
         with:
           name: source-archive
@@ -132,6 +147,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-archive
+          path: dist
+      - name: Stage static web workspace
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          set -eu
+          tar -xzf "dist/tabflow-suspend-${VERSION}.tar.gz" -C /tmp
+          mkdir -p web_demo/frontend
+          cp -a "/tmp/tabflow-suspend-${VERSION}/web_demo/frontend/out" web_demo/frontend/out
       - name: Install Debian build tools
         run: |
           sudo apt-get update

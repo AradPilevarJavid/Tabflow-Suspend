@@ -1,6 +1,6 @@
 # Maintainer: AradPilevarJavid <arad.pilevar.javid@gmail.com>
 pkgname=tabflow-suspend
-pkgver=1.0.1
+pkgver=1.0.2
 pkgrel=1
 pkgdesc="Browser-tab suspension manager with binary and Fibonacci heaps"
 arch=('any')
@@ -15,7 +15,12 @@ package() {
   cd "$srcdir/tabflow-suspend-$pkgver"
   install -d "$pkgdir/usr/share/tabflow-suspend"
   cp -r tabflow main.py "$pkgdir/usr/share/tabflow-suspend/"
+  install -d "$pkgdir/usr/share/tabflow-suspend/web_demo/backend"
+  install -m644 web_demo/backend/__init__.py web_demo/backend/sessions.py \
+    "$pkgdir/usr/share/tabflow-suspend/web_demo/backend/"
+  cp -r web_demo/frontend/out "$pkgdir/usr/share/tabflow-suspend/web"
   install -Dm755 packaging/launcher.sh "$pkgdir/usr/bin/tabflow-suspend"
+  install -Dm755 packaging/launcher-gui.sh "$pkgdir/usr/bin/tabflow-suspend-gui"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 packaging/tabflow-suspend.desktop "$pkgdir/usr/share/applications/tabflow-suspend.desktop"

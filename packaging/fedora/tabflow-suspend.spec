@@ -1,5 +1,5 @@
 Name:           tabflow-suspend
-Version:        1.0.1
+Version:        1.0.2
 Release:        1%{?dist}
 Summary:        Browser-tab suspension manager with binary and Fibonacci heaps
 License:        MIT
@@ -26,7 +26,12 @@ python3 main.py --heap fibonacci examples/sample2.in | diff -u examples/sample2.
 %install
 install -d %{buildroot}%{_datadir}/tabflow-suspend
 cp -r tabflow main.py %{buildroot}%{_datadir}/tabflow-suspend/
+install -d %{buildroot}%{_datadir}/tabflow-suspend/web_demo/backend
+install -m644 web_demo/backend/__init__.py web_demo/backend/sessions.py \
+  %{buildroot}%{_datadir}/tabflow-suspend/web_demo/backend/
+cp -r web_demo/frontend/out %{buildroot}%{_datadir}/tabflow-suspend/web
 install -Dm755 packaging/launcher.sh %{buildroot}%{_bindir}/tabflow-suspend
+install -Dm755 packaging/launcher-gui.sh %{buildroot}%{_bindir}/tabflow-suspend-gui
 install -Dm644 LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
 install -Dm644 README.md %{buildroot}%{_datadir}/doc/%{name}/README.md
 install -Dm644 packaging/tabflow-suspend.desktop %{buildroot}%{_datadir}/applications/tabflow-suspend.desktop
@@ -34,6 +39,7 @@ install -Dm644 packaging/tabflow-suspend.svg %{buildroot}%{_datadir}/icons/hicol
 
 %files
 %{_bindir}/tabflow-suspend
+%{_bindir}/tabflow-suspend-gui
 %{_datadir}/tabflow-suspend
 %{_datadir}/applications/tabflow-suspend.desktop
 %{_datadir}/icons/hicolor/scalable/apps/tabflow-suspend.svg
