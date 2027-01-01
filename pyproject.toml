@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tabflow-suspend"
+version = "1.0.0"
+description = "Browser-tab suspension manager with binary and Fibonacci heaps"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+  { name = "AradPilevarJavid" },
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+tabflow-suspend = "tabflow.cli:main"
+
+[tool.setuptools]
+packages = ["tabflow"]

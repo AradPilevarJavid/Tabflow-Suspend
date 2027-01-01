@@ -1,0 +1,16 @@
+Source: tabflow-suspend
+Section: utils
+Priority: optional
+Maintainer: AradPilevarJavid <arad.pilevar.javid@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/AradPilevarJavid/Tabflow-Suspend
+
+Package: tabflow-suspend
+Architecture: all
+Depends: python3 (>= 3.10)
+Description: browser-tab suspension manager with binary and Fibonacci heaps
+ TabFlow-Suspend is a command-line browser-tab suspension manager with
+ parent/child blocking, formula-based scores, and selectable binary and
+ Fibonacci min-heap backends.

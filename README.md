@@ -17,6 +17,7 @@ Tabs form a parent/child tree. A tab may only be suspended when it has no active
   - [Automated setup](#automated-setup)
   - [setup.sh reference](#setupsh-reference)
   - [Manual installation](#manual-installation)
+- [Platform release packages](#platform-release-packages)
 - [Command-line app](#command-line-app)
   - [Commands](#commands)
   - [Formula language](#formula-language)
@@ -83,8 +84,19 @@ No database, Docker, or external service is involved. The API holds sessions in 
 
 ```text
 TabFlow-Suspend/
-├── main.py                    # CLI entry: argument parsing, stdin/file loop, exit codes
+├── main.py                    # thin CLI launcher: runs tabflow.cli.main()
+├── pyproject.toml             # Python package metadata and tabflow-suspend console script
+├── flake.nix                  # Nix flake package and app for Linux and macOS
+├── debian/                    # Debian packaging metadata
+├── packaging/
+│   ├── arch/PKGBUILD          # Arch Linux package recipe
+│   ├── fedora/                # Fedora RPM spec
+│   ├── windows/               # PyInstaller build and Inno Setup installer script
+│   ├── macos/build.sh         # PyInstaller .pkg and .dmg builder
+│   └── launcher.sh            # shared Linux /usr/bin launcher
+├── .github/workflows/         # release workflow: tests, packages, GitHub Release
 ├── tabflow/
+│   ├── cli.py                 # argument parsing, stdin/file loop, exit codes
 │   ├── expression.py          # formula tokenizer, parser, expression tree, traversals, evaluation
 │   ├── heaps.py               # indexed binary min-heap and Fibonacci heap
 │   ├── session.py             # command parsing, validation, session state, snapshot()
@@ -253,6 +265,58 @@ npm run dev -- --hostname 127.0.0.1
 
 `npm ci` installs the exact versions from `package-lock.json`. Next.js serves on <http://127.0.0.1:3000> by default.
 
+## Platform release packages
+
+Release `v1.0.0` is prepared for Arch Linux, Fedora, Debian, Nix, Windows, and macOS. The platform packages install the command-line app as `tabflow-suspend`; the source archive keeps the complete repository, including the web demo.
+
+| Platform | Package source | Output |
+| --- | --- | --- |
+| Arch Linux | `packaging/arch/PKGBUILD` | `tabflow-suspend-<version>-1-any.pkg.tar.zst` |
+| Fedora | `packaging/fedora/tabflow-suspend.spec` | `tabflow-suspend-<version>-1.fc*.noarch.rpm` |
+| Debian / Ubuntu | `debian/`, built with `dpkg-buildpackage -us -uc -b` | `tabflow-suspend_<version>_all.deb` |
+| Nix | `flake.nix` | `nix build .#default` or `nix run github:AradPilevarJavid/Tabflow-Suspend/v<version>` |
+| Windows | `packaging/windows/build.ps1` and `tabflow-suspend.iss` | `TabFlow-Suspend-<version>-setup.exe` |
+| macOS | `packaging/macos/build.sh` | `TabFlow-Suspend-<version>-macos-<arch>.pkg` and `.dmg` |
+
+Build and install locally with the native tools:
+
+```sh
+# Source archive used by the Arch and Fedora recipes
+mkdir -p dist
+git archive --format=tar.gz --prefix=tabflow-suspend-1.0.0/ \
+  -o dist/tabflow-suspend-1.0.0.tar.gz HEAD
+
+# Debian / Ubuntu (from the repository root)
+sudo apt-get install debhelper fakeroot
+dpkg-buildpackage -us -uc -b
+sudo apt install ../tabflow-suspend_1.0.0_all.deb
+
+# Arch Linux
+cp dist/tabflow-suspend-1.0.0.tar.gz packaging/arch/
+(cd packaging/arch && makepkg -si)
+
+# Fedora
+mkdir -p ~/rpmbuild/SOURCES
+cp dist/tabflow-suspend-1.0.0.tar.gz ~/rpmbuild/SOURCES/
+rpmbuild -ba packaging/fedora/tabflow-suspend.spec
+
+# Nix
+nix build .#default
+./result/bin/tabflow-suspend --help
+
+# Windows (from a Developer PowerShell with Python, PyInstaller, and Inno Setup 6)
+python -m pip install pyinstaller
+./packaging/windows/build.ps1 -Version 1.0.0
+
+# macOS (with Python 3 and Xcode command-line tools)
+python3 -m pip install pyinstaller
+./packaging/macos/build.sh 1.0.0
+```
+
+The release workflow in `.github/workflows/release.yml` runs fixture, backend, frontend, benchmark, and Playwright checks, builds every package, and publishes the assets when a `v*` tag is pushed. It can also be run manually with `workflow_dispatch` for a build-only dry run.
+
+The Python package can also be installed directly with `python3 -m pip install .`, which provides the same `tabflow-suspend` command.
+
 ## Command-line app
 
 ```text
@@ -270,6 +334,9 @@ python3 main.py [--heap binary|fibonacci] [FILE]
 python3 main.py                     # interactive
 python3 main.py examples/sample1.in # from a file
 python3 main.py --heap fibonacci < examples/sample2.in
+
+# after installing a platform package or `pip install .`
+tabflow-suspend examples/sample1.in
 ```
 
 Commands are case-sensitive, and blank lines produce no output.

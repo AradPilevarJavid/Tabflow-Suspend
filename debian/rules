@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+	python3 main.py examples/sample1.in | diff -u examples/sample1.out -
+	python3 main.py --heap fibonacci examples/sample2.in | diff -u examples/sample2.out -
+
+override_dh_auto_install:
+	install -d debian/tabflow-suspend/usr/share/tabflow-suspend
+	cp -r tabflow main.py debian/tabflow-suspend/usr/share/tabflow-suspend/
+	install -Dm755 packaging/launcher.sh debian/tabflow-suspend/usr/bin/tabflow-suspend
+
+override_dh_auto_clean:
