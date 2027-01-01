@@ -14,7 +14,7 @@
           pname = "tabflow-suspend-web";
           version = "1.0.2";
           src = ./web_demo/frontend;
-          npmDepsHash = pkgs.lib.fakeHash;
+          npmDepsHash = "sha256-yBk67r3bIMyGKaVx/KxANaQjn3wmH0LGX+lJYJO9SrQ=";
           buildPhase = ''
             runHook preBuild
             npm run build:static

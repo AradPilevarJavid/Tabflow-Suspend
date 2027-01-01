@@ -256,6 +256,8 @@ jobs:
               nix --extra-experimental-features "nix-command flakes" \
                 build path:/workspace#default --no-write-lock-file -o /tmp/result
               /tmp/result/bin/tabflow-suspend --help >/dev/null
+              test -x /tmp/result/bin/tabflow-suspend-gui
+              test -f /tmp/result/share/tabflow-suspend/web/index.html
             '
 
   build-windows:
