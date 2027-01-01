@@ -215,9 +215,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and smoke-test Nix flake
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ github.token }}
         run: |
-          docker run --rm -v "$PWD:/workspace" -w /workspace nixos/nix:latest \
+          docker run --rm -v "$PWD:/workspace" -w /workspace -e NIX_CONFIG nixos/nix:latest \
             bash -euxo pipefail -c '
+              if [ ! -s /workspace/flake.lock ]; then
+                nix --extra-experimental-features "nix-command flakes" \
+                  flake lock path:/workspace --output-lock-file /workspace/flake.lock
+                echo "Generated flake.lock:"
+                cat /workspace/flake.lock
+              fi
               nix --extra-experimental-features "nix-command flakes" \
                 build path:/workspace#default --no-write-lock-file -o /tmp/result
               /tmp/result/bin/tabflow-suspend --help >/dev/null
